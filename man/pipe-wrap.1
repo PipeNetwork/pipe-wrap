@@ -1,0 +1,100 @@
+.TH PIPE-WRAP 1 "2026" "pipe-wrap 0.12.0" "User Commands"
+.SH NAME
+pipe-wrap \- run a command in a sandbox (bubblewrap-compatible)
+.SH SYNOPSIS
+.B pipe-wrap
+[\fIOPTION\fR...]
+.I COMMAND
+[\fIARGS\fR...]
+.SH DESCRIPTION
+.B pipe-wrap
+is a from-scratch Rust reimplementation of
+.BR bwrap (1)
+(bubblewrap). It creates a new mount (and optionally user, pid, network, ipc,
+uts, cgroup) namespace, applies bind mounts and other setup operations, then
+executes
+.I COMMAND
+inside the restricted environment.
+.PP
+Unprivileged use requires Linux user namespaces. On Ubuntu systems with
+.I kernel.apparmor_restrict_unprivileged_userns=1
+install the bundled AppArmor profile under
+.I apparmor/pipe-wrap
+or run under another userns-capable profile.
+.SH OPTIONS
+Most options match bubblewrap. Common ones:
+.TP
+.B \-\-ro\-bind SRC DEST
+Bind-mount SRC on DEST read-only (recursive; submounts remounted RO).
+.TP
+.B \-\-bind SRC DEST
+Bind-mount SRC on DEST read-write (recursive).
+.TP
+.B \-\-dev DEST
+Mount a fresh tmpfs-based /dev at DEST with basic device nodes.
+.TP
+.B \-\-proc DEST
+Mount procfs (or bind host proc when not using a private pid ns).
+.TP
+.B \-\-unshare\-all
+Unshare user, pid, net, ipc, uts, cgroup, and mount namespaces.
+.TP
+.B \-\-share\-net
+With
+.BR \-\-unshare\-all ,
+keep the host network namespace.
+.TP
+.B \-\-uid UID\fR, \fB\-\-gid GID
+Run as this identity inside the sandbox (requires
+.BR \-\-unshare\-user
+or
+.BR \-\-userns ).
+.TP
+.B \-\-hostname NAME
+Set the UTS hostname (requires
+.BR \-\-unshare\-uts ).
+.TP
+.B \-\-die\-with\-parent
+Send SIGKILL to the sandbox when the parent dies.
+.TP
+.B \-\-seccomp FD
+Load a seccomp BPF program from FD (sets NO_NEW_PRIVS).
+.TP
+.B \-\-help\fR, \fB\-\-version
+Show help or version.
+.PP
+See
+.B pipe-wrap \-\-help
+for the full option list.
+.SH EXIT STATUS
+Exit status of
+.IR COMMAND ,
+or 128+N if killed by signal N. Setup failures typically exit 1.
+.SH SEE ALSO
+.BR bwrap (1),
+.BR namespaces (7),
+.BR user_namespaces (7)
+.SH DROP-IN REPLACEMENT
+Install with
+.B make install
+to place both
+.B pipe-wrap
+and a
+.B bwrap
+symlink in
+.IR BINDIR .
+When invoked as
+.BR bwrap ,
+.B --version
+prints
+.I bubblewrap <version>
+and diagnostics use the
+.B bwrap:
+prefix. Set
+.B PIPE_WRAP_AS_BWRAP=1
+to force that mode regardless of argv0.
+On Ubuntu with AppArmor userns restriction, also run
+.B make install-apparmor
+so unprivileged sandboxes can mount.
+.SH AUTHOR
+pipe-wrap contributors

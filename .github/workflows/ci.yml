@@ -1,0 +1,103 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality-x86_64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --quiet
+      - run: cargo build --release
+
+  security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@cargo-audit
+      - run: make security-check
+
+  sandbox-ubuntu-x86_64:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Enable unprivileged user namespaces
+        run: |
+          sudo sysctl -w kernel.unprivileged_userns_clone=1 2>/dev/null || true
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
+      - name: Run mandatory sandbox tests
+        env:
+          PIPE_WRAP_REQUIRE_SANDBOX: "1"
+        run: make platform-info test-e2e
+
+  quality-aarch64:
+    if: ${{ vars.PIPE_WRAP_ARM64_RUNNER == 'true' }}
+    runs-on: [self-hosted, linux, arm64, pipe-wrap-arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: make platform-info check
+
+  apparmor:
+    if: ${{ vars.PIPE_WRAP_APPARMOR_RUNNER == 'true' }}
+    runs-on: [self-hosted, linux, x64, pipe-wrap-apparmor]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run AppArmor-restricted sandbox gate
+        run: make platform-info test-e2e-apparmor
+
+  fedora-selinux:
+    if: ${{ vars.PIPE_WRAP_SELINUX_RUNNER == 'true' }}
+    runs-on: [self-hosted, linux, x64, pipe-wrap-fedora-selinux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run SELinux-enforcing sandbox gate
+        run: make platform-info test-e2e-selinux
+
+  kernel-cgroup:
+    if: ${{ vars.PIPE_WRAP_KERNEL_RUNNER == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - pipe-wrap-kernel-lts-cgroup2
+          - pipe-wrap-kernel-current-cgroup2
+          - pipe-wrap-kernel-cgroup1
+    runs-on: [self-hosted, linux, x64, "${{ matrix.runner }}"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: make platform-info test-e2e-cgroup CGROUP_MODE=${{ contains(matrix.runner, 'cgroup1') && 'v1' || 'v2' }}
+
+  nested-mounts:
+    if: ${{ vars.PIPE_WRAP_PRIVILEGED_RUNNER == 'true' }}
+    runs-on: [self-hosted, linux, pipe-wrap-privileged]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run privileged nested-mount gate
+        run: make test-e2e-privileged
+
+  consumers:
+    if: ${{ vars.PIPE_WRAP_CONSUMER_RUNNER == 'true' }}
+    runs-on: [self-hosted, linux, pipe-wrap-consumers]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Flatpak and Buildah acceptance
+        env:
+          PIPE_WRAP_BUILDAH_IMAGE: ${{ vars.PIPE_WRAP_BUILDAH_IMAGE }}
+        run: make test-consumers-strict

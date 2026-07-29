@@ -1,0 +1,22 @@
+[package]
+name = "pipe-wrap"
+version = "0.12.0"
+edition = "2024"
+description = "Bubblewrap-compatible sandbox (Linux namespaces + bind mounts)"
+license = "LGPL-2.0-or-later"
+readme = "README.md"
+keywords = ["sandbox", "bubblewrap", "namespaces", "containers"]
+categories = ["command-line-utilities", "os::linux-apis"]
+repository = "https://github.com/PipeNetwork/pipe-wrap"
+homepage = "https://github.com/PipeNetwork/pipe-wrap"
+
+[[bin]]
+name = "pipe-wrap"
+path = "src/main.rs"
+
+[dependencies]
+nix = { version = "0.29", features = ["fs", "mount", "process", "user", "signal", "socket", "sched", "hostname"] }
+libc = "0.2"
+
+[package.metadata.pipe-wrap]
+bubblewrap-compat = "0.11.x"

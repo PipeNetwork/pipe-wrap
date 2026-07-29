@@ -1,0 +1,163 @@
+src/cli.rs:410:        let n = unsafe { libc::read(fd, buf.as_mut_ptr() as *mut _, buf.len()) };
+src/cli.rs:1448:        let fd = unsafe { libc::memfd_create(c"test_args".as_ptr(), 0) };
+src/cli.rs:1450:        unsafe {
+src/cli.rs:1455:        unsafe { libc::close(fd) };
+src/cli.rs:1462:        let fd = unsafe { libc::memfd_create(c"test_empty_args".as_ptr(), 0) };
+src/cli.rs:1464:        unsafe {
+src/cli.rs:1469:        unsafe { libc::close(fd) };
+src/cli.rs:1476:        let fd = unsafe { libc::memfd_create(c"test_bad_args".as_ptr(), 0) };
+src/cli.rs:1478:        unsafe {
+src/cli.rs:1483:        unsafe { libc::close(fd) };
+src/cli.rs:1490:        let fd = unsafe { libc::memfd_create(c"test_expand".as_ptr(), 0) };
+src/cli.rs:1492:        unsafe {
+src/cli.rs:1503:        unsafe { libc::close(fd) };
+src/cli.rs:1512:            assert_eq!(unsafe { libc::pipe(fds.as_mut_ptr()) }, 0);
+src/cli.rs:1516:        unsafe {
+src/cli.rs:1522:            assert_eq!(unsafe { libc::pipe(fds.as_mut_ptr()) }, 0);
+src/cli.rs:1526:        unsafe {
+src/cli.rs:1537:        unsafe {
+src/main.rs:37:    unsafe {
+src/main.rs:90:    unsafe {
+src/ops.rs:401:        let writable = unsafe { libc::access(cstr.as_ptr(), libc::W_OK) == 0 };
+src/ops.rs:546:    let ret = unsafe {
+src/ops.rs:570:    let ret = unsafe { libc::syscall(libc::SYS_pivot_root, dot.as_ptr(), dot.as_ptr()) };
+src/ops.rs:574:    let r = unsafe { libc::fchdir(oldrootfd) };
+src/ops.rs:578:    let _ = unsafe { libc::close(oldrootfd) };
+src/ops.rs:601:    let ret = unsafe { libc::sethostname(cstr.as_ptr(), cstr.as_bytes().len()) };
+src/ops.rs:638:    let rc = unsafe { libc::ttyname_r(1, buf.as_mut_ptr(), buf.len()) };
+src/ops.rs:658:    let fd = unsafe { libc::eventfd(0, flags) };
+src/ops.rs:665:    let n = unsafe { libc::write(fd, bytes.as_ptr() as *const _, 8) };
+src/ops.rs:672:    let n = unsafe { libc::read(fd, bytes.as_mut_ptr() as *mut _, 8) };
+src/ops.rs:696:    let ret = unsafe { libc::chmod(c.as_ptr(), mode) };
+src/ops.rs:814:                unsafe { libc::write(dst_fd, buf[written..n].as_ptr() as *const _, n - written) };
+src/ops.rs:851:    let ret = unsafe { libc::setresgid(gid, gid, gid) };
+src/ops.rs:853:    let ret = unsafe { libc::setresuid(uid, uid, uid) };
+src/ops.rs:861:    let ret = unsafe { libc::setns(fd, ns_type) };
+src/ops.rs:876:    let ret = unsafe { libc::syscall(libc::SYS_clone, flags, std::ptr::null::<()>()) };
+src/ops.rs:890:    let ret = unsafe {
+src/ops.rs:902:    let r = unsafe {
+src/ops.rs:913:        unsafe {
+src/ops.rs:930:        unsafe { libc::CMSG_SPACE(std::mem::size_of::<libc::ucred>() as u32) } as usize;
+src/ops.rs:932:    let mut msg: libc::msghdr = unsafe { std::mem::zeroed() };
+src/ops.rs:938:    let cmsg = unsafe { libc::CMSG_FIRSTHDR(&msg) };
+src/ops.rs:942:    unsafe {
+src/ops.rs:957:    let n = unsafe { libc::sendmsg(sock, &msg, 0) };
+src/ops.rs:969:        unsafe { libc::CMSG_SPACE(std::mem::size_of::<libc::ucred>() as u32) } as usize;
+src/ops.rs:971:    let mut msg: libc::msghdr = unsafe { std::mem::zeroed() };
+src/ops.rs:977:    let n = unsafe { libc::recvmsg(sock, &mut msg, 0) };
+src/ops.rs:984:    let mut cmsg = unsafe { libc::CMSG_FIRSTHDR(&msg) };
+src/ops.rs:986:        unsafe {
+src/ops.rs:1009:    let ret = unsafe { libc::prctl(libc::PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) };
+src/ops.rs:1037:    let ret = unsafe { libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) };
+src/ops.rs:1051:    let mut file = unsafe { std::fs::File::from_raw_fd(fd) };
+src/ops.rs:1070:    let ret = unsafe {
+src/ops.rs:1097:    let ret = unsafe { libc::chmod(c.as_ptr(), perms) };
+src/ops.rs:1281:                let ret = unsafe { libc::prctl(libc::PR_CAPBSET_DROP, cap as u64, 0, 0, 0) };
+src/ops.rs:1305:    let ret = unsafe {
+src/ops.rs:1317:    if unsafe { libc::prctl(47, 4, 0, 0, 0) } != 0 {
+src/ops.rs:1325:            && unsafe { libc::prctl(47, 2, cap as u64, 0, 0) } != 0
+src/ops.rs:1330:    let _ = unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 1, 0, 0, 0) };
+src/ops.rs:1421:    let fd = unsafe { libc::openat(proc_fd, c_path.as_ptr(), libc::O_WRONLY | libc::O_CLOEXEC) };
+src/ops.rs:1427:        let n = unsafe {
+src/ops.rs:1440:            unsafe { libc::close(fd) };
+src/ops.rs:1444:            unsafe { libc::close(fd) };
+src/ops.rs:1449:    unsafe { libc::close(fd) };
+src/ops.rs:1456:    let fd = unsafe {
+src/ops.rs:1463:        let fd = unsafe {
+src/ops.rs:1593:    let mut fl: libc::flock = unsafe { std::mem::zeroed() };
+src/ops.rs:1598:    let ret = unsafe { libc::fcntl(fd, libc::F_SETLK, &fl as *const _) };
+src/ops.rs:1635:        let n = unsafe {
+src/ops.rs:1662:    let if_index = unsafe { libc::if_nametoindex(lo.as_ptr()) } as i32;
+src/ops.rs:1667:    let fd = unsafe {
+src/ops.rs:1678:    let mut src: libc::sockaddr_nl = unsafe { mem::zeroed() };
+src/ops.rs:1680:    src.nl_pid = unsafe { libc::getpid() } as u32;
+src/ops.rs:1681:    let br = unsafe {
+src/ops.rs:1690:        unsafe { libc::close(fd) };
+src/ops.rs:1705:        let hdr = unsafe { &mut *(buf.as_mut_ptr() as *mut libc::nlmsghdr) };
+src/ops.rs:1714:        hdr.nlmsg_pid = unsafe { libc::getpid() } as u32;
+src/ops.rs:1716:        let ifa = unsafe {
+src/ops.rs:1731:            let rta = unsafe { &mut *(buf.as_mut_ptr().add(offset) as *mut libc::rtattr) };
+src/ops.rs:1734:            unsafe {
+src/ops.rs:1746:            unsafe { libc::close(fd) };
+src/ops.rs:1755:        let hdr = unsafe { &mut *(buf.as_mut_ptr() as *mut libc::nlmsghdr) };
+src/ops.rs:1762:        hdr.nlmsg_pid = unsafe { libc::getpid() } as u32;
+src/ops.rs:1764:        let ifi = unsafe {
+src/ops.rs:1774:            unsafe { libc::close(fd) };
+src/ops.rs:1779:    unsafe { libc::close(fd) };
+src/ops.rs:1788:    let mut dst: libc::sockaddr_nl = unsafe { std::mem::zeroed() };
+src/ops.rs:1790:    let sent = unsafe {
+src/ops.rs:1806:        let n = unsafe { libc::recv(fd, buf.as_mut_ptr() as *mut _, buf.len(), 0) };
+src/ops.rs:1817:            let hdr = unsafe { &*(buf.as_ptr().add(offset) as *const libc::nlmsghdr) };
+src/ops.rs:1823:                let err_ptr = unsafe {
+src/sandbox.rs:59:        if fd < 0 || unsafe { libc::fcntl(fd, libc::F_GETFD) } < 0 {
+src/sandbox.rs:249:    let ret = unsafe {
+src/sandbox.rs:266:        let ret = unsafe { libc::pipe2(setup_pipe.as_mut_ptr(), libc::O_CLOEXEC) };
+src/sandbox.rs:286:    unsafe {
+src/sandbox.rs:380:        unsafe { libc::close(child_sync) };
+src/sandbox.rs:382:            unsafe { libc::close(tx) };
+src/sandbox.rs:385:            unsafe { libc::close(fd) };
+src/sandbox.rs:403:        let n = unsafe { libc::read(parent_sync, buf.as_mut_ptr() as *mut _, 1) };
+src/sandbox.rs:420:            let n = unsafe { libc::read(fd, b.as_mut_ptr() as *mut _, 1) };
+src/sandbox.rs:421:            unsafe { libc::close(fd) };
+src/sandbox.rs:434:        unsafe { libc::write(parent_sync, one.as_ptr() as *const _, 1) };
+src/sandbox.rs:435:        unsafe { libc::close(parent_sync) };
+src/sandbox.rs:448:            unsafe { libc::close(sock) };
+src/sandbox.rs:478:                unsafe { libc::close(sfd) };
+src/sandbox.rs:488:    unsafe { libc::close(parent_sync) };
+src/sandbox.rs:490:        unsafe { libc::close(fd) };
+src/sandbox.rs:495:        unsafe { libc::close(rx) };
+src/sandbox.rs:624:    let ret = unsafe { libc::unshare(libc::CLONE_NEWPID) };
+src/sandbox.rs:697:        unsafe { libc::write(sync_pipe, one.as_ptr() as *const _, 1) };
+src/sandbox.rs:699:        let n = unsafe { libc::read(sync_pipe, buf.as_mut_ptr() as *mut _, 1) };
+src/sandbox.rs:704:    unsafe { libc::close(sync_pipe) };
+src/sandbox.rs:715:        match unsafe { fork() }? {
+src/sandbox.rs:718:                    unsafe { libc::close(sock) };
+src/sandbox.rs:738:        unsafe { libc::close(sock) };
+src/sandbox.rs:879:        let n = unsafe { libc::read(fd, buf.as_mut_ptr() as *mut _, 1) };
+src/sandbox.rs:993:        unsafe { std::env::set_var("PWD", pwd) };
+src/sandbox.rs:1014:        let _ = unsafe { libc::write(fd, one.as_ptr() as *const _, 1) };
+src/sandbox.rs:1018:    unsafe { libc::close(host_proc_fd) };
+src/sandbox.rs:1041:            unsafe { libc::close(fd) };
+src/sandbox.rs:1072:    match unsafe { fork() }? {
+src/sandbox.rs:1117:                unsafe { libc::close(fd) };
+src/sandbox.rs:1120:                unsafe { libc::close(fd) };
+src/sandbox.rs:1125:                unsafe { libc::close(fd) };
+src/sandbox.rs:1133:                unsafe { libc::close(fd) };
+src/sandbox.rs:1136:                unsafe { libc::close(fd) };
+src/sandbox.rs:1330:                unsafe { libc::close(*fd) };
+src/sandbox.rs:1342:                unsafe { libc::close(*fd) };
+src/sandbox.rs:1357:                unsafe { libc::close(*fd) };
+src/sandbox.rs:1373:                unsafe { libc::close(*fd) };
+src/sandbox.rs:1383:                unsafe { libc::close(*fd) };
+src/sandbox.rs:1515:        unsafe { std::env::remove_var(k) };
+src/sandbox.rs:1518:        unsafe {
+src/sandbox.rs:1643:        unsafe { libc::close(fd) };
+src/sandbox.rs:1660:    let n = unsafe { libc::read(setup_fd, data.as_mut_ptr() as *mut _, data.len()) };
+src/sandbox.rs:1661:    unsafe { libc::close(setup_fd) };
+src/sandbox.rs:1663:        unsafe { libc::close(json_fd) };
+src/sandbox.rs:1671:        unsafe { libc::close(json_fd) };
+src/sandbox.rs:1677:    unsafe { libc::close(json_fd) };
+src/sandbox.rs:1684:        let n = unsafe {
+src/sandbox.rs:1736:        unsafe { libc::close(fd) };
+src/sandbox.rs:1752:    unsafe {
+src/sandbox.rs:1761:    let signal_fd = unsafe {
+src/sandbox.rs:1788:        let pr = unsafe { libc::poll(fds.as_mut_ptr(), 2, -1) };
+src/sandbox.rs:1794:            unsafe {
+src/sandbox.rs:1821:                let n = unsafe { libc::read(signal_fd, buf.as_mut_ptr() as *mut _, buf.len()) };
+src/sandbox.rs:1875:    unsafe {
+src/sandbox.rs:1887:        unsafe { libc::close(sfd) };
+src/sandbox.rs:1916:    let rc = unsafe {
+src/sandbox.rs:1934:    if unsafe { libc::getppid() } == 1 {
+src/sandbox.rs:1935:        let _ = unsafe { libc::raise(libc::SIGKILL) };
+src/sandbox.rs:2007:        assert_eq!(unsafe { libc::pipe(fds.as_mut_ptr()) }, 0);
+src/sandbox.rs:2008:        unsafe {
+src/sandbox.rs:2025:        assert_eq!(unsafe { libc::pipe(status_pipe.as_mut_ptr()) }, 0);
+src/sandbox.rs:2026:        assert_eq!(unsafe { libc::pipe(setup_pipe.as_mut_ptr()) }, 0);
+src/sandbox.rs:2027:        unsafe {
+src/sandbox.rs:2032:        let old = unsafe { libc::signal(libc::SIGPIPE, libc::SIG_IGN) };
+src/sandbox.rs:2034:        unsafe { libc::signal(libc::SIGPIPE, old) };
+src/sandbox.rs:2042:        assert_eq!(unsafe { libc::pipe(status_pipe.as_mut_ptr()) }, 0);
+src/sandbox.rs:2043:        assert_eq!(unsafe { libc::pipe(setup_pipe.as_mut_ptr()) }, 0);
+src/sandbox.rs:2044:        unsafe { libc::close(setup_pipe[1]) };
+src/sandbox.rs:2048:            unsafe { libc::read(status_pipe[0], byte.as_mut_ptr().cast(), 1) },
+src/sandbox.rs:2051:        unsafe { libc::close(status_pipe[0]) };

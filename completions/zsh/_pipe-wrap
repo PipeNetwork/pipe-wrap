@@ -1,0 +1,42 @@
+#compdef pipe-wrap
+
+_arguments -s -S \
+  '--help[Show help]' \
+  '--version[Show version]' \
+  '--args[Parse NUL-separated args from FD]:fd:' \
+  '--argv0[Set argv0]:value:' \
+  '--level-prefix[Prefix diagnostics with severity]' \
+  '--ro-bind[Read-only bind]:src:_files:dest:_files' \
+  '--ro-bind-try[Read-only bind try]:src:_files:dest:_files' \
+  '--bind[Read-write bind]:src:_files:dest:_files' \
+  '--bind-try[Read-write bind try]:src:_files:dest:_files' \
+  '--dev-bind[Device bind]:src:_files:dest:_files' \
+  '--dev-bind-try[Device bind try]:src:_files:dest:_files' \
+  '--tmpfs[Mount tmpfs]:dest:_files' \
+  '--proc[Mount procfs]:dest:_files' \
+  '--dev[Mount dev tmpfs]:dest:_files' \
+  '--mqueue[Mount mqueue]:dest:_files' \
+  '--dir[Create directory]:dest:_files' \
+  '--symlink[Create symlink]:src:_files:dest:_files' \
+  '--chdir[Change directory]:dir:_files' \
+  '--setenv[Set environment]:var: :value:' \
+  '--unsetenv[Unset environment]:var:' \
+  '--clearenv[Clear environment]' \
+  '--uid[Sandbox uid]:uid:' \
+  '--gid[Sandbox gid]:gid:' \
+  '--hostname[Hostname]:name:' \
+  '--unshare-all[Unshare all namespaces]' \
+  '--unshare-user[Unshare user namespace]' \
+  '--unshare-pid[Unshare pid namespace]' \
+  '--unshare-net[Unshare net namespace]' \
+  '--unshare-ipc[Unshare ipc namespace]' \
+  '--unshare-uts[Unshare uts namespace]' \
+  '--unshare-cgroup[Unshare cgroup namespace]' \
+  '--share-net[Keep host network with --unshare-all]' \
+  '--new-session[setsid]' \
+  '--die-with-parent[Die when parent exits]' \
+  '--as-pid-1[Run command as PID 1]' \
+  '--seccomp[Seccomp filter FD]:fd:' \
+  '--cap-add[Add capability]:cap:' \
+  '--cap-drop[Drop capability]:cap:' \
+  '*:command:_command_names -e'

@@ -1,0 +1,19 @@
+# AppArmor profile when pipe-wrap is installed as /usr/bin/bwrap or /usr/local/bin/bwrap
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/local/bin/bwrap flags=(unconfined) {
+  userns,
+  include if exists <local/bwrap>
+}
+
+profile bwrap-usr /usr/bin/bwrap flags=(unconfined) {
+  userns,
+  include if exists <local/bwrap>
+}
+
+# Symlink to cargo build during development
+profile bwrap-debug @{HOME}/**/pipe-wrap/target/**/bwrap flags=(unconfined) {
+  userns,
+  include if exists <local/bwrap>
+}

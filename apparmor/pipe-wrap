@@ -1,0 +1,27 @@
+# AppArmor profile for pipe-wrap / bwrap drop-in
+# Enables unprivileged user namespaces on Ubuntu with
+# kernel.apparmor_restrict_unprivileged_userns=1.
+#
+#   make install-apparmor   # as root
+#   # or:
+#   cp apparmor/* /etc/apparmor.d/ && apparmor_parser -r /etc/apparmor.d/pipe-wrap /etc/apparmor.d/bwrap
+
+abi <abi/4.0>,
+include <tunables/global>
+
+# Installed names (PREFIX=/usr/local by default; also cover /usr/bin).
+profile pipe-wrap /usr/local/bin/pipe-wrap flags=(unconfined) {
+  userns,
+  include if exists <local/pipe-wrap>
+}
+
+profile pipe-wrap-usr /usr/bin/pipe-wrap flags=(unconfined) {
+  userns,
+  include if exists <local/pipe-wrap>
+}
+
+# Dev builds
+profile pipe-wrap-debug @{HOME}/**/pipe-wrap/target/**/pipe-wrap flags=(unconfined) {
+  userns,
+  include if exists <local/pipe-wrap>
+}

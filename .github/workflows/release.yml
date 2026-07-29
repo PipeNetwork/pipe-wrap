@@ -1,0 +1,40 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  source-release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: taiki-e/install-action@cargo-audit
+      - name: Verify tag matches package version
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)
+          test "$GITHUB_REF_NAME" = "v$version"
+      - run: make check security-check test-packaging dist-check
+      - name: Build deterministic source archive
+        run: SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) make dist
+      - run: cargo package --locked --allow-dirty
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pipe-wrap-source
+          path: |
+            dist/*
+            target/package/*.crate
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            dist/*
+            target/package/*.crate
