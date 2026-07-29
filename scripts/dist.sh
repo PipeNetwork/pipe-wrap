@@ -10,7 +10,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/pipe-wrap-dist.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 mkdir -p "$out" "$tmp/$name"
-for path in Cargo.lock Cargo.toml Makefile README.md SECURITY.md apparmor completions docs man scripts security src tests; do
+for path in Cargo.lock Cargo.toml LICENSE Makefile README.md SECURITY.md apparmor completions docs man scripts security src tests; do
     cp -a "$root/$path" "$tmp/$name/"
 done
 find "$tmp/$name" -exec touch -h -d "@$epoch" {} +

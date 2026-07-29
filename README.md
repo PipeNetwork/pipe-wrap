@@ -2,6 +2,8 @@
 
 A from-scratch Rust reimplementation of [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`) — a sandboxing tool that runs a command in a restricted environment using Linux namespaces and bind mounts.
 
+Licensed under the [MIT License](LICENSE).
+
 ## Build
 
 ```
