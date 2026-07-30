@@ -2,10 +2,15 @@
 //!
 //! Run with:
 //! `BWRAP_REFERENCE=/path/to/bwrap cargo test --test differential -- --ignored`
+//!
+//! The reference must be from the bubblewrap series this suite is written
+//! against (see `EXPECTED_BWRAP_SERIES`). Pointing it at a distro package of a
+//! different series produces mismatches that are version differences, not
+//! pipe-wrap defects, so the version is checked and reported up front.
 
 use std::os::fd::{FromRawFd, IntoRawFd};
 use std::os::unix::process::ExitStatusExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};
 
@@ -15,10 +20,48 @@ fn pipe_wrap() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/debug/pipe-wrap"))
 }
 
+/// bubblewrap series these expectations are written against; pipe-wrap declares
+/// compatibility with 0.11.x.
+const EXPECTED_BWRAP_SERIES: &str = "0.11";
+
 fn upstream() -> PathBuf {
-    std::env::var_os("BWRAP_REFERENCE")
+    let path = std::env::var_os("BWRAP_REFERENCE")
         .map(PathBuf::from)
-        .expect("BWRAP_REFERENCE must point to a pinned upstream bubblewrap binary")
+        .expect("BWRAP_REFERENCE must point to a pinned upstream bubblewrap binary");
+    require_expected_version(&path);
+    path
+}
+
+/// Reject a reference from another series. A distro package is the obvious thing
+/// to reach for (Ubuntu 24.04 ships 0.9.0), and several of these comparisons then
+/// fail on documented behaviour changes rather than on defects — which reads as
+/// pipe-wrap being broken. Fail with the reason instead. An `eprintln!` warning
+/// is not enough here: libtest captures it, so it never reaches the operator.
+///
+/// Set `BWRAP_REFERENCE_ANY_VERSION=1` to compare against another series anyway.
+fn require_expected_version(path: &Path) {
+    if std::env::var_os("BWRAP_REFERENCE_ANY_VERSION").is_some() {
+        return;
+    }
+    let reported = Command::new(path)
+        .arg("--version")
+        .output()
+        .ok()
+        .and_then(|o| String::from_utf8(o.stdout).ok())
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    let matches_series = reported
+        .split_whitespace()
+        .last()
+        .is_some_and(|n| n.starts_with(EXPECTED_BWRAP_SERIES));
+    assert!(
+        matches_series,
+        "BWRAP_REFERENCE reports \"{reported}\" but this suite is written against \
+         bubblewrap {EXPECTED_BWRAP_SERIES}.x; differences against another series are \
+         usually version behaviour changes, not pipe-wrap defects. Point it at a \
+         {EXPECTED_BWRAP_SERIES}.x build, or set BWRAP_REFERENCE_ANY_VERSION=1 to \
+         compare anyway."
+    );
 }
 
 fn run(program: PathBuf, args: &[&str]) -> Output {

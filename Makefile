@@ -78,7 +78,7 @@ test-e2e-privileged:
 	PIPE_WRAP_REQUIRE_SANDBOX=1 PIPE_WRAP_REQUIRE_NESTED_MOUNTS=1 cargo test --quiet --test integration -- --ignored
 
 test-differential:
-	test -n "$(BWRAP_REFERENCE)" || { echo "Set BWRAP_REFERENCE to a pinned upstream bwrap binary" >&2; exit 2; }
+	test -n "$(BWRAP_REFERENCE)" || { echo "Set BWRAP_REFERENCE to a pinned upstream bwrap binary (0.11.x; a distro package is often older)" >&2; exit 2; }
 	BWRAP_REFERENCE="$(BWRAP_REFERENCE)" cargo test --quiet --test differential -- --ignored
 
 test-consumers:
