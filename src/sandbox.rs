@@ -745,10 +745,11 @@ fn child_main(
     if ns.net
         && let Err(e) = ops::loopback_setup()
     {
+        let msg = netns_err("loopback setup", e);
         if soft_fail {
-            diag(level_prefix, 4, &format!("loopback setup: {e}"));
+            diag(level_prefix, 4, &msg);
         } else {
-            return Err(format!("loopback setup: {e}").into());
+            return Err(msg.into());
         }
     }
 
@@ -1699,18 +1700,36 @@ fn write_all_fd(fd: i32, bytes: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
+/// Appended when a failure is most likely Ubuntu's AppArmor userns restriction.
+const USERNS_HINT: &str = "If AppArmor is restricting unprivileged user namespaces \
+     (kernel.apparmor_restrict_unprivileged_userns=1), install the bundled profile \
+     (see README) or run as root.";
+
 /// Translate mount-related errors into actionable messages.
 fn mount_err(what: &str, e: impl std::fmt::Display) -> Error {
     let msg = e.to_string();
     if msg.contains("EACCES") || msg.contains("Permission denied") || msg.contains("EPERM") {
-        format!(
-            "{what}: {e}. If AppArmor is restricting unprivileged user namespaces \
-             (kernel.apparmor_restrict_unprivileged_userns=1), install the bundled \
-             profile (see README) or run as root."
-        )
-        .into()
+        format!("{what}: {e}. {USERNS_HINT}").into()
     } else {
         format!("{what}: {e}").into()
+    }
+}
+
+/// Same, for net-namespace setup. Under the kernel's `unprivileged_userns`
+/// AppArmor profile CAP_NET_ADMIN is denied, and configuring loopback then
+/// surfaces as EIO rather than EPERM — so match that here without loosening
+/// `mount_err`, where EIO can be a genuine I/O error.
+fn netns_err(what: &str, e: impl std::fmt::Display) -> String {
+    let msg = e.to_string();
+    if msg.contains("EIO")
+        || msg.contains("Input/output error")
+        || msg.contains("EACCES")
+        || msg.contains("Permission denied")
+        || msg.contains("EPERM")
+    {
+        format!("{what}: {e}. {USERNS_HINT}")
+    } else {
+        format!("{what}: {e}")
     }
 }
 
