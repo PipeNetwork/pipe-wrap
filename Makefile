@@ -89,7 +89,14 @@ test-consumers-strict:
 
 install: install-native install-bwrap-compat
 
-install-native: release
+# No `release` prerequisite on purpose. The documented flow builds as the user
+# and then runs `make install` as root; re-invoking cargo there fails, because
+# root has neither ~/.cargo/bin on PATH nor a rustup default toolchain. Verify
+# the artifact exists instead of rebuilding it.
+install-native:
+	@test -x target/release/pipe-wrap || { \
+		echo "target/release/pipe-wrap not found — run 'make release' as your user before installing" >&2; \
+		exit 2; }
 	install -d "$(DESTDIR)$(BINDIR)"
 	install -m 755 target/release/pipe-wrap "$(DESTDIR)$(BINDIR)/pipe-wrap"
 	install -d "$(DESTDIR)$(MANDIR)"
