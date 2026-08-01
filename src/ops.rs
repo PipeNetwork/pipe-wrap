@@ -634,7 +634,9 @@ pub fn resolve_path(path: &Path, allow_missing: bool) -> Result<std::path::PathB
 /// Best-effort `ttyname(1)` for the controlling terminal (host path).
 pub fn host_tty_dev() -> Option<std::path::PathBuf> {
     // ttyname_r(STDOUT_FILENO)
-    let mut buf = vec![0i8; 512];
+    // libc::c_char is i8 on x86_64 but u8 on aarch64; declare the buffer in
+    // c_char so the call is portable to both.
+    let mut buf = vec![0 as libc::c_char; 512];
     let rc = unsafe { libc::ttyname_r(1, buf.as_mut_ptr(), buf.len()) };
     if rc != 0 {
         return None;
